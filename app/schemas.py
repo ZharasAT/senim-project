@@ -1,6 +1,5 @@
 from datetime import datetime
-
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 
 
 class UserCreate(BaseModel):
@@ -26,3 +25,25 @@ class LoginRequest(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class ReportCreate(BaseModel):
+    category: str
+    message: str
+
+    @field_validator("message")
+    def validate_message(cls, v):
+        if not v.strip():
+            raise ValueError("message cannot be empty")
+        return v
+
+
+class ReportOut(BaseModel):
+    id: int
+    category: str
+    message: str
+    created_at: datetime
+    user_id: int
+
+    class Config:
+        from_attributes = True
